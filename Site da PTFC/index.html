@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        body { background-color: #0d0f14; color: white; font-family: 'Segoe UI', sans-serif; padding: 20px; }
+        .header-fixed { text-align: center; margin-bottom: 30px; }
+        .team-emblem { width: 120px; height: 120px; display: block; margin: 0 auto 10px auto; border-radius: 50%; border: 3px solid #b39b5d; }
+        .nav-container { display: flex; gap: 10px; margin-bottom: 30px; justify-content: center; }
+        .nav-btn { background: #161921; color: white; border: 1px solid #232731; padding: 10px 20px; cursor: pointer; border-radius: 5px; }
+        .nav-btn:hover { background: #232731; }
+        .page { display: none; }
+        .active-page { display: block; }
+        .card { background: #161921; padding: 20px; border-radius: 8px; border: 1px solid #232731; text-align: center; }
+        table { width: 100%; border-collapse: collapse; background: #161921; border-radius: 8px; }
+        th, td { padding: 15px; text-align: left; border-bottom: 1px solid #232731; }
+        .tab-btn { background: #161921; color: #a0a0a0; border: none; padding: 10px 15px; cursor: pointer; }
+        .tab-btn.active { color: white; border-bottom: 2px solid #3b82f6; }
+    </style>
+</head>
+<body>
+
+<div class="header-fixed">
+    <img src="logo.png" alt="Emblema" class="team-emblem">
+    <h1>PORTUGAL FC</h1>
+    <div class="nav-container">
+        <button class="nav-btn" onclick="showPage('dashboard')">DASHBOARD</button>
+        <button class="nav-btn" onclick="showPage('stats')">PLAYER STATS</button>
+        <button class="nav-btn" onclick="showPage('scrims')">SCRIMS</button>
+    </div>
+</div>
+
+<div id="dashboard" class="page active-page">
+    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px;">
+        <div class="card"><h3>TOTAL GOLOS</h3><p id="totalG" style="font-size: 24px; font-weight: bold;"></p></div>
+        <div class="card"><h3>TOTAL ASSIST.</h3><p id="totalA" style="font-size: 24px; font-weight: bold;"></p></div>
+        <div class="card"><h3>TOTAL TACKLES</h3><p id="totalT" style="font-size: 24px; font-weight: bold;"></p></div>
+        <div class="card"><h3>TOTAL SAVES</h3><p id="totalS" style="font-size: 24px; font-weight: bold;"></p></div>
+    </div>
+</div>
+
+<div id="stats" class="page">
+    <div id="tabs">
+        <button class="tab-btn active" onclick="filtrar('all', this)">GERAL</button>
+        <button class="tab-btn" onclick="filtrar('g', this)">GOLOS</button>
+        <button class="tab-btn" onclick="filtrar('a', this)">ASSISTÊNCIAS</button>
+        <button class="tab-btn" onclick="filtrar('t', this)">TACKLES</button>
+        <button class="tab-btn" onclick="filtrar('s', this)">SAVES</button>
+    </div>
+    <table>
+        <thead><tr><th>JOGADOR</th><th>POSIÇÃO</th><th>G</th><th>A</th><th>T</th><th>S</th></tr></thead>
+        <tbody id="tabelaBody"></tbody>
+    </table>
+</div>
+
+<div id="scrims" class="page">
+    <table>
+        <thead><tr><th>STATUS</th><th>RESULTADO</th><th>ADVERSÁRIO</th><th>MVP</th><th>DATA</th></tr></thead>
+        <tbody id="scrimsBody"></tbody>
+    </table>
+</div>
+
+<script>
+    const jogadores = [
+        { nome: "AlexTuga", pos: "CF", g: 20, a: 20, t: 15, s: 4 }, { nome: "Sans", pos: "RF", g: 18, a: 9, t: 8, s: 0 },
+        { nome: "Pd7", pos: "RF", g: 8, a: 3, t: 5, s: 0 }, { nome: "Jv", pos: "LF", g: 6, a: 0, t: 1, s: 0 },
+        { nome: "Loki", pos: "CM", g: 6, a: 5, t: 12, s: 0 }, { nome: "Kava", pos: "LB", g: 3, a: 5, t: 9, s: 11 },
+        { nome: "Jack", pos: "LF", g: 2, a: 5, t: 0, s: 0 }, { nome: "Alasis", pos: "??", g: 2, a: 2, t: 1, s: 0 },
+        { nome: "Tazito", pos: "LF", g: 1, a: 1, t: 1, s: 0 }, { nome: "Busyas", pos: "??", g: 0, a: 3, t: 2, s: 0 },
+        { nome: "Patao", pos: "??", g: 0, a: 3, t: 2, s: 2 }, { nome: "Ls", pos: "??", g: 0, a: 3, t: 3, s: 3 },
+        { nome: "Nokia", pos: "??", g: 0, a: 2, t: 6, s: 0 }, { nome: "Gabbesto", pos: "??", g: 0, a: 1, t: 4, s: 3 },
+        { nome: "Goat", pos: "??", g: 0, a: 1, t: 2, s: 4 }, { nome: "Zep", pos: "??", g: 0, a: 0, t: 0, s: 10 },
+        { nome: "Rodri", pos: "??", g: 0, a: 0, t: 0, s: 9 }, { nome: "Pedrin", pos: "??", g: 0, a: 0, t: 1, s: 3 },
+        { nome: "Ciclespi", pos: "??", g: 0, a: 0, t: 4, s: 1 }
+    ];
+
+    // Status: W = Win, D = Derrota
+    const historicoScrims = [
+        { status: "W", res: "13-7", adv: "Spain", mvp: "Sergio", data: "23 Maio" },
+        { status: "D", res: "17-19", adv: "NewCastle", mvp: "Veteran", data: "22 Maio" },
+        { status: "W", res: "16-3", adv: "Clih", mvp: "Todos", data: "17 Mai" },
+        { status: "W", res: "13-8", adv: "Spain", mvp: "Todos", data: "17 Mai" }
+    ];
+
+    function showPage(pageId) {
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+        document.getElementById(pageId).classList.add('active-page');
+    }
+
+    function renderTabela(lista) {
+        document.getElementById('tabelaBody').innerHTML = lista.map(j => `<tr><td>${j.nome}</td><td>${j.pos}</td><td>${j.g}</td><td>${j.a}</td><td>${j.t}</td><td>${j.s}</td></tr>`).join('');
+    }
+
+    function filtrar(tipo, btn) {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        if(btn) btn.classList.add('active');
+        let lista = tipo === 'all' ? jogadores : [...jogadores].sort((a,b) => b[tipo] - a[tipo]);
+        renderTabela(lista);
+    }
+
+    document.getElementById('scrimsBody').innerHTML = historicoScrims.map(s => `<tr><td>${s.status}</td><td><b>${s.res}</b></td><td>${s.adv}</td><td>${s.mvp}</td><td>${s.data}</td></tr>`).join('');
+    renderTabela(jogadores);
+    document.getElementById('totalG').innerText = jogadores.reduce((sum, j) => sum + j.g, 0);
+    document.getElementById('totalA').innerText = jogadores.reduce((sum, j) => sum + j.a, 0);
+    document.getElementById('totalT').innerText = jogadores.reduce((sum, j) => sum + j.t, 0);
+    document.getElementById('totalS').innerText = jogadores.reduce((sum, j) => sum + j.s, 0);
+</script>
+</body>
+</html>
